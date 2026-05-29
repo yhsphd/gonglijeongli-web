@@ -7,6 +7,8 @@ import FormInput from "@/components/common/FormInput.vue";
 import CardActions from "@/components/common/CardActions.vue";
 import ContentCard from "@/components/common/ContentCard.vue";
 import ImageUpload from "@/components/common/ImageUpload.vue";
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+import { faTwitter, faPixiv } from "@fortawesome/free-brands-svg-icons";
 import { useAuthStore } from "@/stores/auth";
 import {
   fetchWorks,
@@ -232,6 +234,31 @@ const handleCardClick = (work: WorkItem) => {
           </div>
           <h3 class="card-title">{{ work.title }}</h3>
           <p v-if="work.description" class="card-description">{{ work.description }}</p>
+          <div
+            v-if="(work.twitterPosts && work.twitterPosts.length > 0) || (work.pixivPosts && work.pixivPosts.length > 0)"
+            class="card-platforms"
+          >
+            <a
+              v-for="post in work.twitterPosts"
+              :key="post.id"
+              :href="`https://twitter.com/i/status/${post.id}`"
+              target="_blank"
+              class="platform-link twitter"
+              @click.stop
+            >
+              <FontAwesomeIcon :icon="faTwitter" /> Twitter
+            </a>
+            <a
+              v-for="post in work.pixivPosts"
+              :key="post.id"
+              :href="`https://www.pixiv.net/artworks/${post.id}`"
+              target="_blank"
+              class="platform-link pixiv"
+              @click.stop
+            >
+              <FontAwesomeIcon :icon="faPixiv" /> Pixiv
+            </a>
+          </div>
           <p class="card-date">{{ work.date }}</p>
         </ContentCard>
       </div>
@@ -409,6 +436,48 @@ const handleCardClick = (work: WorkItem) => {
   margin: 0;
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
+}
+
+/* Card Platforms */
+.card-platforms {
+  display: flex;
+  gap: var(--spacing-xs);
+  flex-wrap: wrap;
+  margin-top: var(--spacing-xs);
+}
+
+.platform-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  font-size: var(--font-size-xs);
+  text-decoration: none;
+  font-weight: var(--font-weight-medium);
+  transition: all 0.2s;
+  border-radius: 2px;
+}
+
+.platform-link.twitter {
+  background-color: rgba(0, 0, 0, 0.05);
+  color: #000;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.platform-link.twitter:hover {
+  background-color: #000;
+  color: #fff;
+}
+
+.platform-link.pixiv {
+  background-color: rgba(0, 150, 250, 0.05);
+  color: #0096fa;
+  border: 1px solid rgba(0, 150, 250, 0.2);
+}
+
+.platform-link.pixiv:hover {
+  background-color: #0096fa;
+  color: #fff;
 }
 
 /* No Results */

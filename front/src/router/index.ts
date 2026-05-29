@@ -83,6 +83,12 @@ const router = createRouter({
           component: () => import("@/views/admin/ToggleFeaturesView.vue"),
           meta: { requiresAdmin: true, title: "사이트 기능 켜기/끄기" },
         },
+        {
+          path: "platform-posts",
+          name: "admin-platform-posts",
+          component: () => import("@/views/admin/PlatformPostsView.vue"),
+          meta: { requiresAdmin: true, title: "외부 플랫폼 연동" },
+        },
       ],
     },
   ],

@@ -4,6 +4,8 @@ import { Carousel, Slide, Navigation } from "vue3-carousel";
 import "vue3-carousel/carousel.css";
 import PageHeader from "@/components/common/PageHeader.vue";
 import { faTwitter, faPixiv } from "@fortawesome/free-brands-svg-icons";
+import { useAuthStore } from "@/stores/auth";
+import { fetchPlatformPosts } from "@/api/platformPosts";
 
 // 갤러리 아이템 타입 정의
 interface GalleryItem {
@@ -13,8 +15,9 @@ interface GalleryItem {
   originalUrl?: string;
 }
 
-// 관리자 상태 (추후 인증 시스템/store로 교체)
-const isAdmin = ref(true);
+// 관리자 상태
+const authStore = useAuthStore();
+const isAdmin = computed(() => authStore.isAdmin);
 
 // 기본 데이터 (백엔드 크롤링 전 임시 데이터)
 const defaultGallery: GalleryItem[] = [
@@ -58,9 +61,39 @@ const hasMore = computed(() => {
 });
 
 // 데이터 로드
-const loadGallery = () => {
-  const savedGallery = JSON.parse(localStorage.getItem("gallery_posts") || "[]");
-  galleryItems.value = [...savedGallery, ...defaultGallery];
+const loadGallery = async () => {
+  isLoading.value = true;
+  try {
+    const res = await fetchPlatformPosts();
+    if (res.items && res.items.length > 0) {
+      const items: GalleryItem[] = [];
+      let idCounter = 1;
+      for (const post of res.items) {
+        post.media_urls.forEach((url) => {
+          let originalUrl = "";
+          if (post.platform === "twitter") {
+            originalUrl = `https://twitter.com/i/status/${post.post_id}`;
+          } else if (post.platform === "pixiv") {
+            originalUrl = `https://www.pixiv.net/artworks/${post.post_id}`;
+          }
+          items.push({
+            id: idCounter++,
+            src: url,
+            source: post.platform,
+            originalUrl,
+          });
+        });
+      }
+      galleryItems.value = items;
+    } else {
+      galleryItems.value = defaultGallery;
+    }
+  } catch (error) {
+    console.error("갤러리 데이터를 불러오지 못했습니다. 기본 데이터를 표시합니다:", error);
+    galleryItems.value = defaultGallery;
+  } finally {
+    isLoading.value = false;
+  }
 };
 
 // 더 불러오기

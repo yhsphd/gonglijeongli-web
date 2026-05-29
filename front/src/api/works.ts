@@ -12,6 +12,18 @@ export interface WorkItem {
   thumb?: string;
   link?: string;
   tags: string[];
+  twitterPosts?: {
+    id: string;
+    title: string | null;
+    mediaUrls: string[];
+    postedAt: string;
+  }[];
+  pixivPosts?: {
+    id: string;
+    title: string | null;
+    mediaUrls: string[];
+    postedAt: string;
+  }[];
 }
 
 export interface WorkFormData {

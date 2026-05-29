@@ -1226,6 +1226,160 @@
         }
       }
     },
+    "/api/platform-posts/": {
+      "get": {
+        "tags": [
+          "Platform Posts"
+        ],
+        "summary": "크롤링된 플랫폼 포스트 목록 조회",
+        "description": "",
+        "parameters": [
+          {
+            "name": "work_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "unlinked",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "502": {
+            "description": "Bad Gateway"
+          }
+        }
+      }
+    },
+    "/api/platform-posts/artworks/{filename}": {
+      "get": {
+        "tags": [
+          "Platform Posts"
+        ],
+        "summary": "아카이빙된 원본 작품 이미지 파일 조회",
+        "description": "",
+        "parameters": [
+          {
+            "name": "filename",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found"
+          },
+          "502": {
+            "description": "Bad Gateway"
+          }
+        }
+      }
+    },
+    "/api/platform-posts/sync": {
+      "post": {
+        "tags": [
+          "Platform Posts"
+        ],
+        "summary": "크롤링 수동 실행 (관리자)",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "502": {
+            "description": "Bad Gateway"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    },
+    "/api/platform-posts/link": {
+      "post": {
+        "tags": [
+          "Platform Posts"
+        ],
+        "summary": "포스트와 작품 연동 (관리자)",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "502": {
+            "description": "Bad Gateway"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    },
+    "/api/platform-posts/unlink": {
+      "post": {
+        "tags": [
+          "Platform Posts"
+        ],
+        "summary": "포스트와 작품 연동 해제 (관리자)",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "500": {
+            "description": "Internal Server Error"
+          },
+          "502": {
+            "description": "Bad Gateway"
+          }
+        },
+        "security": [
+          {
+            "cookieAuth": []
+          }
+        ]
+      }
+    },
     "/api/upload/": {
       "post": {
         "tags": [

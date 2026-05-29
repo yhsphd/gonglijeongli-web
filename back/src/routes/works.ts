@@ -12,6 +12,7 @@ import { prisma } from "../prisma";
 import { requireAdmin } from "../middleware/auth";
 import { requireFeatureEnabled } from "../middleware/featureGuard";
 import { extractLocalImageUrls, syncImageReferences } from "../utils/imageTracker";
+import { crawlerApi } from "./platformPosts";
 
 const router = Router();
 
@@ -47,11 +48,39 @@ router.get("/", requireFeatureEnabled("showWorksTab"), async (req: Request, res:
       prisma.work.count(),
     ]);
 
-    // tags 필드를 JSON.parse하여 배열로 변환
-    const items = itemsRaw.map((item) => ({
-      ...item,
-      tags: item.tags ? JSON.parse(item.tags) : [],
-    }));
+    // 외부 크롤러 서비스에서 연동된 포스트 정보 가져오기
+    let platformPosts: any[] = [];
+    try {
+      const crawlerRes = await crawlerApi.get("/posts");
+      platformPosts = crawlerRes.data.items || [];
+    } catch (error: any) {
+      console.warn("외부 크롤러에서 포스트 연동 정보를 불러오지 못했습니다:", error.message);
+    }
+
+    // tags 필드를 JSON.parse하여 배열로 변환하고, 관련 포스트 매핑
+    const items = itemsRaw.map((item) => {
+      const workPosts = platformPosts.filter((post) => post.work_id === item.id);
+      return {
+        ...item,
+        tags: item.tags ? JSON.parse(item.tags) : [],
+        twitterPosts: workPosts
+          .filter((post) => post.platform === "twitter")
+          .map((post) => ({
+            id: post.post_id,
+            title: post.title,
+            mediaUrls: post.media_urls,
+            postedAt: post.posted_at,
+          })),
+        pixivPosts: workPosts
+          .filter((post) => post.platform === "pixiv")
+          .map((post) => ({
+            id: post.post_id,
+            title: post.title,
+            mediaUrls: post.media_urls,
+            postedAt: post.posted_at,
+          })),
+      };
+    });
 
     res.json({ items, total });
   } catch (error) {
@@ -230,6 +259,13 @@ router.delete("/:id", requireAdmin, async (req: Request, res: Response): Promise
     await prisma.imageReference.deleteMany({
       where: { targetType: "works", targetId: id },
     });
+
+    // 외부 크롤러의 연동 포스트 해제 요청
+    try {
+      await crawlerApi.post(`/unlink-work/${id}`);
+    } catch (error: any) {
+      console.warn(`외부 크롤러 연동 해제 실패 (workId: ${id}):`, error.message);
+    }
 
     res.status(204).send();
   } catch (error) {

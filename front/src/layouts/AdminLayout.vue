@@ -43,7 +43,10 @@ const handleLogout = async () => {
           <el-icon><i-ep-setting /></el-icon>
           <span>사이트 설정</span>
         </el-menu-item>
-        <!-- 새로운 관리 메뉴는 여기에 추가 -->
+        <el-menu-item index="admin-platform-posts" :route="{ name: 'admin-platform-posts' }">
+          <el-icon><i-ep-share /></el-icon>
+          <span>외부 플랫폼 연동</span>
+        </el-menu-item>
       </el-menu>
     </el-aside>
 
