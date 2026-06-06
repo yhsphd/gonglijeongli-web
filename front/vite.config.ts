@@ -7,6 +7,25 @@ import vueDevTools from "vite-plugin-vue-devtools";
 import AutoImport from "unplugin-auto-import/vite";
 import Components from "unplugin-vue-components/vite";
 import { ElementPlusResolver } from "unplugin-vue-components/resolvers";
+import type { Plugin } from "vite";
+
+// 로컬 테스트용 SEO 봇 프록시 플러그인 (Nginx map 블록 역할 모방)
+const seoBotProxyPlugin = (): Plugin => ({
+  name: "seo-bot-proxy",
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      const userAgent = req.headers["user-agent"] || "";
+      const isBot = /twitterbot|facebookexternalhit|discordbot|slackbot|kakaotalk|yeti|naver|daum|googlebot/i.test(userAgent);
+
+      // 크롤러 봇 인증 + API/정적 자산이 아닌 경로 접근 시 (예: /news/2)
+      if (isBot && req.url && !req.url.startsWith("/api") && !req.url.startsWith("/uploads") && !req.url.startsWith("/@")) {
+        // 요청 URL을 백엔드 SEO 라우터로 변경
+        req.url = `/api/seo${req.url}`;
+      }
+      next();
+    });
+  },
+});
 
 // Get git commit hash and build time
 let commitHash = "";
@@ -26,6 +45,7 @@ export default defineConfig({
   plugins: [
     vue(),
     vueDevTools(),
+    seoBotProxyPlugin(),
     AutoImport({
       resolvers: [ElementPlusResolver()],
     }),
