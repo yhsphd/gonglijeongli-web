@@ -1,13 +1,27 @@
-/_raw_artworks
-/_ai-artifacts
-/_tools
-node_modules
+# Nuxt dev/build outputs
+.output
+.data
+.nuxt
+.nitro
 .cache
-.turbo
-.eslintcache
+dist
 
-# NOTE: back/src/swagger-output.json is INTENTIONALLY NOT IGNORED.
-# It should be committed to Git so that frontend and CI/CD pipelines
-# can rely on the latest API specification.
+# Node dependencies
+node_modules
 
-/.antigravitycli
+# Logs
+logs
+*.log
+
+# Misc
+.DS_Store
+.fleet
+.idea
+
+# Local env files
+.env
+.env.*
+!.env.example
+
+# AI artifacts
+/_ai-artifacts
