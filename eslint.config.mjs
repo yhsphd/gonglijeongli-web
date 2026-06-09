@@ -3,6 +3,8 @@ import withNuxt from "./.nuxt/eslint.config.mjs";
 import eslintPluginPrettierRecommended from "eslint-plugin-prettier/recommended";
 
 export default withNuxt(
-  // Your custom configs here
-  [{ ignores: ["_gljl-old/**"] }, eslintPluginPrettierRecommended]
+  {
+    ignores: ["_gljl-old/**"],
+  },
+  eslintPluginPrettierRecommended
 );

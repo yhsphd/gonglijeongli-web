@@ -25,3 +25,10 @@ logs
 
 # AI artifacts
 /_ai-artifacts
+
+# Prisma
+/prisma/generated
+
+# SQLite database files
+*.db
+*.db-journal
