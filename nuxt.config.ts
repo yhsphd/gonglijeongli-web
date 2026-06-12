@@ -12,9 +12,21 @@ export default defineNuxtConfig({
     "nuxt-auth-utils",
   ],
 
+  nitro: {
+    experimental: {
+      openAPI: true,
+    },
+  },
+
   vite: {
     optimizeDeps: {
       include: ["@vue/devtools-core", "@vue/devtools-kit"],
     },
+  },
+
+  runtimeConfig: {
+    // 기본값 설정
+    adminUsername: process.env.ADMIN_USERNAME || "admin",
+    adminPassword: process.env.ADMIN_PASSWORD || "password",
   },
 });
